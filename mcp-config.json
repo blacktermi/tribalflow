@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tribal-flow": {
+      "command": "node",
+      "args": ["/Volumes/Extreme SSD/Documents/Developper/App/tribal-flow/mcp-server.js"],
+      "env": {}
+    }
+  }
+}

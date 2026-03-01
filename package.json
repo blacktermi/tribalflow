@@ -1,0 +1,38 @@
+{
+  "name": "tribal-flow",
+  "version": "1.0.0",
+  "description": "Tribal Flow — Content Command Center",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac --arm64"
+  },
+  "author": "Joseph Kakou <joseph@tribal.ci>",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "33.3.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ci.tribal.flow",
+    "productName": "Tribal Flow",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64"]
+        }
+      ],
+      "icon": "build/icon.icns"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "app.js",
+      "data.js"
+    ]
+  }
+}

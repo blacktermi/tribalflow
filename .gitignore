@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Build output
+dist/
+*.dmg
+
+# Environment
+.env
+.env.local
+.env.production
+backend/.env
+
+# Data (user-specific)
+backend/data/*.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Electron
+release/
+
+# Claude Code
+.claude/
+
+# Large assets
+LOGO.jpg
+
+# Deploy data
+deploy/mcp-server/data/*.json

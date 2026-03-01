@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tribal Flow — MCP Server Documentation</title>
+  <style>
+    /* === Variables === */
+    :root {
+      --bg: #f2f4f8;
+      --surface: rgba(255,255,255,0.55);
+      --surface-solid: #ffffff;
+      --border: rgba(0,0,0,0.07);
+      --border-hover: rgba(0,0,0,0.12);
+      --text: #111827;
+      --text-2: #4b5563;
+      --text-3: #9ca3af;
+      --accent: #3B82F6;
+      --accent-hover: #2563EB;
+      --accent-soft: rgba(59,130,246,0.1);
+      --gradient: linear-gradient(135deg, #3B82F6, #7C3AED);
+      --gradient-soft: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(124,58,237,0.08));
+      --glass-blur: blur(20px) saturate(180%);
+      --glass-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      --glass-shadow-hover: 0 8px 32px rgba(0,0,0,0.1);
+      --mesh-1: rgba(59,130,246,0.22);
+      --mesh-2: rgba(139,92,246,0.18);
+      --mesh-3: rgba(236,72,153,0.12);
+      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+      --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-xs: 8px;
+      --t: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --t-spring: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      --education: #3B82F6;
+      --portfolio: #8B5CF6;
+      --preuve: #10B981;
+      --offres: #F59E0B;
+      --mindset: #EF4444;
+    }
+
+    /* === Reset === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+    ::selection { background: var(--accent); color: white; }
+
+    /* === Animated Background === */
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .bg-blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(100px);
+    }
+    .bg-1 {
+      width: 550px; height: 550px;
+      background: var(--mesh-1);
+      top: -12%; right: 5%;
+      animation: drift1 22s ease-in-out infinite alternate;
+    }
+    .bg-2 {
+      width: 450px; height: 450px;
+      background: var(--mesh-2);
+      bottom: -8%; left: 12%;
+      animation: drift2 28s ease-in-out infinite alternate;
+    }
+    .bg-3 {
+      width: 350px; height: 350px;
+      background: var(--mesh-3);
+      top: 35%; left: 40%;
+      animation: drift3 25s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(-80px,60px) scale(1.12)} 100%{transform:translate(30px,-40px) scale(0.92)} }
+    @keyframes drift2 { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(60px,-50px) scale(1.08)} 100%{transform:translate(-40px,30px) scale(0.95)} }
+    @keyframes drift3 { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(-50px,-40px) scale(1.15)} 100%{transform:translate(60px,20px) scale(0.88)} }
+
+    /* === Layout === */
+    .page {
+      position: relative; z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 60px 32px 80px;
+    }
+
+    /* === Header === */
+    .header {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeInUp 0.6s var(--t-spring) both;
+    }
+    .logo-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 64px; height: 64px;
+      background: var(--gradient);
+      border-radius: 18px;
+      box-shadow: 0 8px 32px rgba(59,130,246,0.3);
+      margin-bottom: 24px;
+    }
+    .logo-badge span {
+      font-size: 24px; font-weight: 800; color: white; letter-spacing: -1px;
+    }
+    .header h1 {
+      font-size: 40px; font-weight: 750; letter-spacing: -1.5px;
+      line-height: 1.15; margin-bottom: 12px;
+    }
+    .header h1 .gradient-text {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      font-size: 17px; color: var(--text-2); max-width: 580px; margin: 0 auto;
+      line-height: 1.6;
+    }
+    .version-pill {
+      display: inline-flex; align-items: center;
+      padding: 5px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+      background: var(--gradient-soft); color: var(--accent);
+      border: 1px solid var(--accent-soft);
+      margin-top: 16px;
+    }
+
+    /* === Glass Cards === */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--glass-shadow);
+      transition: all var(--t);
+    }
+    .glass:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    /* === Sections === */
+    .section {
+      margin-bottom: 40px;
+      animation: fadeInUp 0.6s var(--t-spring) both;
+    }
+    .section:nth-child(2) { animation-delay: 0.05s; }
+    .section:nth-child(3) { animation-delay: 0.1s; }
+    .section:nth-child(4) { animation-delay: 0.15s; }
+    .section:nth-child(5) { animation-delay: 0.2s; }
+    .section-title {
+      font-size: 24px; font-weight: 700; letter-spacing: -0.5px;
+      margin-bottom: 18px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-title .icon-circle {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .section-title .icon-circle.blue { background: rgba(59,130,246,0.12); }
+    .section-title .icon-circle.green { background: rgba(16,185,129,0.12); }
+    .section-title .icon-circle.purple { background: rgba(139,92,246,0.12); }
+    .section-title .icon-circle.orange { background: rgba(245,158,11,0.12); }
+    .section-title .icon-circle.pink { background: rgba(236,72,153,0.12); }
+
+    /* === Nav (TOC) === */
+    .nav-bar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 20px;
+      margin-bottom: 40px;
+      animation: fadeInUp 0.6s var(--t-spring) 0.1s both;
+    }
+    .nav-bar a {
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 13px; font-weight: 600;
+      color: var(--text-2); text-decoration: none;
+      background: var(--accent-soft);
+      transition: all var(--t);
+    }
+    .nav-bar a:hover {
+      background: var(--accent); color: white;
+      transform: translateY(-1px);
+    }
+
+    /* === Code Blocks === */
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    :not(pre) > code {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+    .code-comment { color: #6c7086; }
+    .code-string { color: #a6e3a1; }
+    .code-key { color: #89b4fa; }
+    .code-number { color: #fab387; }
+    .code-keyword { color: #cba6f7; }
+    .code-null { color: #f38ba8; }
+
+    /* === Tool Cards === */
+    .tool-card {
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .tool-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+    }
+    .tool-name {
+      font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+      font-family: var(--mono);
+      color: var(--accent);
+    }
+    .tool-badges {
+      display: flex; gap: 6px;
+    }
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.read { background: rgba(16,185,129,0.1); color: #10B981; }
+    .badge.write { background: rgba(245,158,11,0.1); color: #F59E0B; }
+    .badge.search { background: rgba(139,92,246,0.1); color: #8B5CF6; }
+    .tool-desc {
+      font-size: 14px; color: var(--text-2); margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    /* === Params Table === */
+    .params-title {
+      font-size: 11px; font-weight: 700; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .params-table {
+      width: 100%; border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+    .params-table th {
+      text-align: left; font-size: 11px; font-weight: 700;
+      color: var(--text-3); text-transform: uppercase;
+      letter-spacing: 0.4px; padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .params-table td {
+      padding: 10px 12px; font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .params-table tr:last-child td { border-bottom: none; }
+    .param-name {
+      font-family: var(--mono); font-weight: 600;
+      color: var(--accent);
+    }
+    .param-type {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--text-3);
+    }
+    .param-req {
+      display: inline-block; padding: 1px 8px;
+      border-radius: 10px; font-size: 10px; font-weight: 700;
+    }
+    .param-req.required { background: rgba(239,68,68,0.1); color: #EF4444; }
+    .param-req.optional { background: rgba(107,114,128,0.1); color: #6B7280; }
+
+    /* === Example Toggle === */
+    .example-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: var(--radius-xs);
+      font-size: 12px; font-weight: 600;
+      color: var(--text-2); background: var(--accent-soft);
+      border: none; cursor: pointer;
+      font-family: var(--font);
+      transition: all var(--t);
+    }
+    .example-toggle:hover {
+      background: var(--accent); color: white;
+    }
+    .example-content {
+      display: none; margin-top: 14px;
+    }
+    .example-content.open { display: block; }
+    .example-label {
+      font-size: 11px; font-weight: 700; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    /* === Architecture === */
+    .arch-diagram {
+      padding: 28px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-2);
+      overflow-x: auto;
+      white-space: pre;
+      text-align: center;
+    }
+    .arch-diagram .highlight { color: var(--accent); font-weight: 700; }
+    .arch-diagram .dim { color: var(--text-3); }
+
+    /* === Install Steps === */
+    .steps {
+      display: flex; flex-direction: column; gap: 14px;
+      padding: 24px;
+    }
+    .step {
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--gradient);
+      color: white; font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .step-content {
+      flex: 1;
+    }
+    .step-content h4 {
+      font-size: 14px; font-weight: 650; margin-bottom: 4px;
+    }
+    .step-content p {
+      font-size: 13px; color: var(--text-2);
+    }
+
+    /* === Info Box === */
+    .info-box {
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 14px 0;
+    }
+    .info-box.tip {
+      background: rgba(59,130,246,0.08);
+      border: 1px solid rgba(59,130,246,0.15);
+      color: var(--accent);
+    }
+    .info-box.warn {
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.15);
+      color: #D97706;
+    }
+    .info-box strong { font-weight: 700; }
+
+    /* === Feature Grid === */
+    .features {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 14px; margin: 18px 0;
+    }
+    .feature {
+      padding: 18px; text-align: center;
+    }
+    .feature-icon {
+      font-size: 28px; margin-bottom: 8px;
+    }
+    .feature h4 {
+      font-size: 14px; font-weight: 650; margin-bottom: 4px;
+    }
+    .feature p {
+      font-size: 12px; color: var(--text-2); line-height: 1.4;
+    }
+
+    /* === Pillar Colors === */
+    .pillar-list {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;
+    }
+    .pillar-tag {
+      padding: 4px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+    }
+    .pillar-tag.education { background: rgba(59,130,246,0.1); color: var(--education); }
+    .pillar-tag.portfolio { background: rgba(139,92,246,0.1); color: var(--portfolio); }
+    .pillar-tag.preuve { background: rgba(16,185,129,0.1); color: var(--preuve); }
+    .pillar-tag.offres { background: rgba(245,158,11,0.1); color: var(--offres); }
+    .pillar-tag.mindset { background: rgba(239,68,68,0.1); color: var(--mindset); }
+
+    /* === Footer === */
+    .footer {
+      text-align: center;
+      padding: 40px 0 20px;
+      font-size: 13px; color: var(--text-3);
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* === Animations === */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === Responsive === */
+    @media (max-width: 700px) {
+      .page { padding: 32px 18px 48px; }
+      .header h1 { font-size: 28px; }
+      .features { grid-template-columns: 1fr; }
+      .nav-bar { gap: 6px; }
+      .tool-header { flex-direction: column; align-items: flex-start; }
+      .params-table { font-size: 12px; }
+      .arch-diagram { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Background Mesh -->
+  <div class="bg-mesh" aria-hidden="true">
+    <div class="bg-blob bg-1"></div>
+    <div class="bg-blob bg-2"></div>
+    <div class="bg-blob bg-3"></div>
+  </div>
+
+  <div class="page">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+      <div class="logo-badge"><span>TF</span></div>
+      <h1>Tribal Flow <span class="gradient-text">MCP Server</span></h1>
+      <p>Documentation du serveur Model Context Protocol pour Tribal Flow. Connecte Claude directement aux projets, idees et quetes de ton Content Command Center.</p>
+      <span class="version-pill">v1.0.0 &middot; MCP Protocol 2024-11-05</span>
+    </header>
+
+    <!-- ===== TABLE OF CONTENTS ===== -->
+    <nav class="nav-bar glass">
+      <a href="#overview">Vue d'ensemble</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#installation">Installation</a>
+      <a href="#tools">10 Outils</a>
+      <a href="#quickstart">Quick Start</a>
+    </nav>
+
+    <!-- ===== OVERVIEW ===== -->
+    <section class="section" id="overview">
+      <h2 class="section-title">
+        <span class="icon-circle blue">&#x26A1;</span>
+        Vue d'ensemble
+      </h2>
+
+      <div class="glass" style="padding: 24px;">
+        <p style="font-size: 14px; color: var(--text-2); margin-bottom: 16px;">
+          Le serveur MCP Tribal Flow expose <strong>10 outils</strong> via le protocole <strong>JSON-RPC 2.0 over stdio</strong>. Il permet a Claude de lire et ecrire directement dans les donnees de l'application Tribal Flow (projets video, banque d'idees, quetes gamifiees, statistiques).
+        </p>
+        <p style="font-size: 14px; color: var(--text-2); margin-bottom: 16px;">
+          Zero dependance externe : le serveur utilise uniquement les modules built-in de Node.js (<code>fs</code>, <code>path</code>, <code>os</code>). Il partage le meme repertoire de donnees que l'application Electron.
+        </p>
+
+        <div class="features">
+          <div class="feature glass">
+            <div class="feature-icon">&#x1F4C1;</div>
+            <h4>Partage de donnees</h4>
+            <p>Lit et ecrit dans les memes fichiers JSON que l'app Electron</p>
+          </div>
+          <div class="feature glass">
+            <div class="feature-icon">&#x1F50C;</div>
+            <h4>Zero dependances</h4>
+            <p>Node.js built-ins uniquement. Pas de npm install.</p>
+          </div>
+          <div class="feature glass">
+            <div class="feature-icon">&#x1F3AE;</div>
+            <h4>Gamification</h4>
+            <p>Quetes quotidiennes, XP, niveaux et streaks</p>
+          </div>
+        </div>
+
+        <h3 class="params-title" style="margin-top: 18px;">Piliers de contenu</h3>
+        <div class="pillar-list">
+          <span class="pillar-tag education">Education / IA (40%)</span>
+          <span class="pillar-tag portfolio">Portfolio (20%)</span>
+          <span class="pillar-tag preuve">Preuve Sociale (15%)</span>
+          <span class="pillar-tag offres">Offres & Services (15%)</span>
+          <span class="pillar-tag mindset">Mindset (10%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ARCHITECTURE ===== -->
+    <section class="section" id="architecture">
+      <h2 class="section-title">
+        <span class="icon-circle purple">&#x1F3D7;</span>
+        Architecture
+      </h2>
+
+      <div class="arch-diagram glass"><span class="dim">&#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+&#9474;</span>                    <span class="highlight">TRIBAL FLOW ECOSYSTEM</span>                    <span class="dim">&#9474;
+&#9474;                                                            &#9474;
+&#9474;  &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;    &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;   &#9474;
+&#9474;  &#9474;</span>  <span class="highlight">Claude Code</span>    <span class="dim">&#9474;    &#9474;</span>  <span class="highlight">Tribal Flow App</span>       <span class="dim">&#9474;   &#9474;
+&#9474;  &#9474;</span>  (Claude CLI)   <span class="dim">&#9474;    &#9474;</span>  (Electron + Node)     <span class="dim">&#9474;   &#9474;
+&#9474;  &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;    &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;   &#9474;
+&#9474;           &#9474;                       &#9474;               &#9474;
+&#9474;           &#9474; JSON-RPC 2.0         &#9474; IPC            &#9474;
+&#9474;           &#9474; (stdio)              &#9474;               &#9474;
+&#9474;           &#9660;                       &#9660;               &#9474;
+&#9474;  &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;   &#9474;
+&#9474;  &#9474;</span>         <span class="highlight">MCP Server</span>  (mcp-server.js)       <span class="dim">&#9474;   &#9474;
+&#9474;  &#9474;</span>         10 outils  |  0 dependances         <span class="dim">&#9474;   &#9474;
+&#9474;  &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;   &#9474;
+&#9474;                      &#9474;                           &#9474;
+&#9474;                      &#9474; fs.read / fs.write         &#9474;
+&#9474;                      &#9660;                           &#9474;
+&#9474;  &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;   &#9474;
+&#9474;  &#9474;</span>  ~/Library/Application Support/         <span class="dim">&#9474;   &#9474;
+&#9474;  &#9474;</span>  tribal-flow/tribal-flow-data/          <span class="dim">&#9474;   &#9474;
+&#9474;  &#9474;</span>                                         <span class="dim">&#9474;   &#9474;
+&#9474;  &#9474;</span>    projects.json  ideas.json             <span class="dim">&#9474;   &#9474;
+&#9474;  &#9474;</span>    stats.json     profile.json            <span class="dim">&#9474;   &#9474;
+&#9474;  &#9474;</span>    quests.json    settings.json           <span class="dim">&#9474;   &#9474;
+&#9474;  &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;   &#9474;
+&#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;</span></div>
+    </section>
+
+    <!-- ===== INSTALLATION ===== -->
+    <section class="section" id="installation">
+      <h2 class="section-title">
+        <span class="icon-circle green">&#x2699;</span>
+        Installation
+      </h2>
+
+      <div class="steps glass">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Verifier Node.js</h4>
+            <p>Le serveur necessite Node.js (v18+). Aucune dependance npm n'est requise.</p>
+            <pre><span class="code-comment"># Verifier la version</span>
+node --version</pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Rendre le serveur executable</h4>
+            <pre>chmod +x "/Volumes/Extreme SSD/Documents/Developper/App/tribal-flow/mcp-server.js"</pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Ajouter au fichier de configuration Claude</h4>
+            <p>Copier le contenu de <code>mcp-config.json</code> dans le fichier de settings Claude :</p>
+            <pre><span class="code-comment"># Fichier : ~/.claude/settings.json (ou claude_desktop_config.json)</span>
+
+{
+  <span class="code-key">"mcpServers"</span>: {
+    <span class="code-key">"tribal-flow"</span>: {
+      <span class="code-key">"command"</span>: <span class="code-string">"node"</span>,
+      <span class="code-key">"args"</span>: [<span class="code-string">"/Volumes/Extreme SSD/Documents/Developper/App/tribal-flow/mcp-server.js"</span>],
+      <span class="code-key">"env"</span>: {}
+    }
+  }
+}</pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Tester le serveur</h4>
+            <p>Redemarrer Claude Code. Les 10 outils <code>tribal-flow</code> apparaitront dans la liste des outils disponibles.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box tip">
+        <strong>Astuce :</strong> Le serveur partage les memes fichiers JSON que l'app Electron Tribal Flow. Les modifications faites via Claude sont visibles en temps reel dans l'app (et vice-versa).
+      </div>
+    </section>
+
+    <!-- ===== TOOLS ===== -->
+    <section class="section" id="tools">
+      <h2 class="section-title">
+        <span class="icon-circle orange">&#x1F6E0;</span>
+        Les 10 Outils
+      </h2>
+
+      <!-- Tool 1: get_projects -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">get_projects</span>
+          <div class="tool-badges">
+            <span class="badge read">LECTURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Retourne tous les projets video avec leur statut, progression cascade (7 contenus derives) et checklist (8 etapes de production).</p>
+
+        <p class="params-title">Parametres</p>
+        <p style="font-size: 13px; color: var(--text-3); margin-bottom: 12px;">Aucun parametre requis.</p>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"get_projects"</span>,
+    <span class="code-key">"arguments"</span>: {}
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>[
+  {
+    <span class="code-key">"id"</span>: <span class="code-string">"tf-m4abc12-xz9k3w2"</span>,
+    <span class="code-key">"title"</span>: <span class="code-string">"Vibe Coding Battle : Claude vs GPT"</span>,
+    <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+    <span class="code-key">"pillarLabel"</span>: <span class="code-string">"Education / IA"</span>,
+    <span class="code-key">"week"</span>: <span class="code-number">9</span>,
+    <span class="code-key">"status"</span>: <span class="code-string">"en_cours"</span>,
+    <span class="code-key">"statusLabel"</span>: <span class="code-string">"En cours"</span>,
+    <span class="code-key">"progress"</span>: {
+      <span class="code-key">"cascadeDone"</span>: <span class="code-number">2</span>,
+      <span class="code-key">"cascadeTotal"</span>: <span class="code-number">7</span>,
+      <span class="code-key">"cascadePercent"</span>: <span class="code-number">29</span>,
+      <span class="code-key">"checklistDone"</span>: <span class="code-number">5</span>,
+      <span class="code-key">"checklistTotal"</span>: <span class="code-number">8</span>,
+      <span class="code-key">"checklistPercent"</span>: <span class="code-number">63</span>
+    },
+    <span class="code-key">"createdAt"</span>: <span class="code-string">"2026-02-20T10:30:00.000Z"</span>,
+    <span class="code-key">"publishedAt"</span>: <span class="code-null">null</span>
+  }
+]</pre>
+        </div>
+      </div>
+
+      <!-- Tool 2: get_project -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">get_project</span>
+          <div class="tool-badges">
+            <span class="badge read">LECTURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Retourne les details complets d'un seul projet par son ID, incluant la cascade complete et la checklist.</p>
+
+        <p class="params-title">Parametres</p>
+        <table class="params-table">
+          <tr><th>Nom</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr>
+            <td class="param-name">id</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>Identifiant unique du projet</td>
+          </tr>
+        </table>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"get_project"</span>,
+    <span class="code-key">"arguments"</span>: {
+      <span class="code-key">"id"</span>: <span class="code-string">"tf-m4abc12-xz9k3w2"</span>
+    }
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>{
+  <span class="code-key">"id"</span>: <span class="code-string">"tf-m4abc12-xz9k3w2"</span>,
+  <span class="code-key">"title"</span>: <span class="code-string">"Vibe Coding Battle"</span>,
+  <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+  <span class="code-key">"cascade"</span>: [
+    { <span class="code-key">"index"</span>: <span class="code-number">0</span>, <span class="code-key">"label"</span>: <span class="code-string">"Video YouTube (15-25 min)"</span>, <span class="code-key">"status"</span>: <span class="code-string">"publie"</span> },
+    { <span class="code-key">"index"</span>: <span class="code-number">1</span>, <span class="code-key">"label"</span>: <span class="code-string">"Short #1 - Moment fort"</span>, <span class="code-key">"status"</span>: <span class="code-string">"pret"</span> },
+    <span class="code-comment">// ... 5 autres items</span>
+  ],
+  <span class="code-key">"checklist"</span>: [
+    { <span class="code-key">"label"</span>: <span class="code-string">"Script"</span>, <span class="code-key">"done"</span>: <span class="code-keyword">true</span> },
+    <span class="code-comment">// ... 7 autres items</span>
+  ],
+  <span class="code-key">"progress"</span>: { ... }
+}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 3: create_project -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">create_project</span>
+          <div class="tool-badges">
+            <span class="badge write">ECRITURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Cree un nouveau projet video pilier avec cascade automatique (7 contenus derives) et checklist de production (8 etapes). Le projet demarre au statut "a_faire".</p>
+
+        <p class="params-title">Parametres</p>
+        <table class="params-table">
+          <tr><th>Nom</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr>
+            <td class="param-name">title</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>Titre du projet video</td>
+          </tr>
+          <tr>
+            <td class="param-name">pillar</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>Pilier : <code>education</code>, <code>portfolio</code>, <code>preuve</code>, <code>offres</code>, <code>mindset</code></td>
+          </tr>
+          <tr>
+            <td class="param-name">weekNumber</td>
+            <td class="param-type">number</td>
+            <td><span class="param-req optional">optionnel</span></td>
+            <td>Numero de semaine (1-53). Defaut : semaine courante</td>
+          </tr>
+          <tr>
+            <td class="param-name">notes</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req optional">optionnel</span></td>
+            <td>Notes additionnelles</td>
+          </tr>
+        </table>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"create_project"</span>,
+    <span class="code-key">"arguments"</span>: {
+      <span class="code-key">"title"</span>: <span class="code-string">"MCP Explained : connecter Claude a tes vrais outils"</span>,
+      <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+      <span class="code-key">"weekNumber"</span>: <span class="code-number">10</span>,
+      <span class="code-key">"notes"</span>: <span class="code-string">"Montrer le setup avec 11 serveurs MCP"</span>
+    }
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>{
+  <span class="code-key">"message"</span>: <span class="code-string">"Projet \"MCP Explained\" cree avec succes"</span>,
+  <span class="code-key">"project"</span>: {
+    <span class="code-key">"id"</span>: <span class="code-string">"tf-n7xyz99-ab3cdef"</span>,
+    <span class="code-key">"title"</span>: <span class="code-string">"MCP Explained : connecter Claude a tes vrais outils"</span>,
+    <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+    <span class="code-key">"pillarLabel"</span>: <span class="code-string">"Education / IA"</span>,
+    <span class="code-key">"week"</span>: <span class="code-number">10</span>,
+    <span class="code-key">"cascadeItems"</span>: <span class="code-number">7</span>,
+    <span class="code-key">"checklistItems"</span>: <span class="code-number">8</span>
+  }
+}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 4: update_project_status -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">update_project_status</span>
+          <div class="tool-badges">
+            <span class="badge write">ECRITURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Met a jour le statut d'un element de la cascade d'un projet. Le statut global du projet est recalcule automatiquement.</p>
+
+        <p class="params-title">Parametres</p>
+        <table class="params-table">
+          <tr><th>Nom</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr>
+            <td class="param-name">projectId</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>ID du projet</td>
+          </tr>
+          <tr>
+            <td class="param-name">cascadeIndex</td>
+            <td class="param-type">number</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>Index cascade (0-6) : 0=YouTube, 1=Short#1, 2=Short#2, 3=Carrousel, 4=Post FB, 5=Story teaser, 6=Story BTS</td>
+          </tr>
+          <tr>
+            <td class="param-name">status</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td><code>a_faire</code>, <code>en_cours</code>, <code>pret</code>, <code>publie</code></td>
+          </tr>
+        </table>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"update_project_status"</span>,
+    <span class="code-key">"arguments"</span>: {
+      <span class="code-key">"projectId"</span>: <span class="code-string">"tf-m4abc12-xz9k3w2"</span>,
+      <span class="code-key">"cascadeIndex"</span>: <span class="code-number">0</span>,
+      <span class="code-key">"status"</span>: <span class="code-string">"publie"</span>
+    }
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>{
+  <span class="code-key">"message"</span>: <span class="code-string">"Cascade \"Video YouTube (15-25 min)\" : A faire -> Publie"</span>,
+  <span class="code-key">"project"</span>: {
+    <span class="code-key">"id"</span>: <span class="code-string">"tf-m4abc12-xz9k3w2"</span>,
+    <span class="code-key">"status"</span>: <span class="code-string">"pret"</span>,
+    <span class="code-key">"progress"</span>: { <span class="code-key">"cascadePercent"</span>: <span class="code-number">14</span> }
+  },
+  <span class="code-key">"updatedItem"</span>: {
+    <span class="code-key">"index"</span>: <span class="code-number">0</span>,
+    <span class="code-key">"previousStatus"</span>: <span class="code-string">"a_faire"</span>,
+    <span class="code-key">"newStatus"</span>: <span class="code-string">"publie"</span>
+  }
+}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 5: get_ideas -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">get_ideas</span>
+          <div class="tool-badges">
+            <span class="badge read">LECTURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Retourne toutes les idees de contenu. Filtrable par pilier et/ou par disponibilite (idees non encore utilisees dans un projet).</p>
+
+        <p class="params-title">Parametres</p>
+        <table class="params-table">
+          <tr><th>Nom</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr>
+            <td class="param-name">pillar</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req optional">optionnel</span></td>
+            <td>Filtrer par pilier</td>
+          </tr>
+          <tr>
+            <td class="param-name">unused_only</td>
+            <td class="param-type">boolean</td>
+            <td><span class="param-req optional">optionnel</span></td>
+            <td>Si <code>true</code>, ne retourne que les idees disponibles</td>
+          </tr>
+        </table>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"get_ideas"</span>,
+    <span class="code-key">"arguments"</span>: {
+      <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+      <span class="code-key">"unused_only"</span>: <span class="code-keyword">true</span>
+    }
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>[
+  {
+    <span class="code-key">"id"</span>: <span class="code-string">"idea-001"</span>,
+    <span class="code-key">"title"</span>: <span class="code-string">"Vibe Coding Battle : Claude vs GPT vs Gemini"</span>,
+    <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+    <span class="code-key">"pillarLabel"</span>: <span class="code-string">"Education / IA"</span>,
+    <span class="code-key">"format"</span>: <span class="code-string">"Comparatif fun"</span>,
+    <span class="code-key">"potential"</span>: <span class="code-string">"tres_fort"</span>,
+    <span class="code-key">"potentialLabel"</span>: <span class="code-string">"Tres fort"</span>,
+    <span class="code-key">"used"</span>: <span class="code-keyword">false</span>,
+    <span class="code-key">"category"</span>: <span class="code-string">"long"</span>
+  }
+]</pre>
+        </div>
+      </div>
+
+      <!-- Tool 6: create_idea -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">create_idea</span>
+          <div class="tool-badges">
+            <span class="badge write">ECRITURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Ajoute une nouvelle idee a la banque d'idees de contenu.</p>
+
+        <p class="params-title">Parametres</p>
+        <table class="params-table">
+          <tr><th>Nom</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr>
+            <td class="param-name">title</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>Titre de l'idee</td>
+          </tr>
+          <tr>
+            <td class="param-name">pillar</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>Pilier de contenu</td>
+          </tr>
+          <tr>
+            <td class="param-name">format</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req optional">optionnel</span></td>
+            <td>Format (ex: Tutoriel, Comparatif, Challenge, Review...)</td>
+          </tr>
+          <tr>
+            <td class="param-name">potential</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req optional">optionnel</span></td>
+            <td><code>tres_fort</code>, <code>fort</code>, <code>moyen</code>. Defaut : <code>moyen</code></td>
+          </tr>
+          <tr>
+            <td class="param-name">category</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req optional">optionnel</span></td>
+            <td><code>long</code> ou <code>short</code>. Defaut : <code>long</code></td>
+          </tr>
+        </table>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"create_idea"</span>,
+    <span class="code-key">"arguments"</span>: {
+      <span class="code-key">"title"</span>: <span class="code-string">"Cursor vs Claude Code : quel IDE IA choisir ?"</span>,
+      <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+      <span class="code-key">"format"</span>: <span class="code-string">"Comparatif"</span>,
+      <span class="code-key">"potential"</span>: <span class="code-string">"tres_fort"</span>,
+      <span class="code-key">"category"</span>: <span class="code-string">"long"</span>
+    }
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>{
+  <span class="code-key">"message"</span>: <span class="code-string">"Idee \"Cursor vs Claude Code\" ajoutee avec succes"</span>,
+  <span class="code-key">"idea"</span>: {
+    <span class="code-key">"id"</span>: <span class="code-string">"tf-n9abc33-zz1234a"</span>,
+    <span class="code-key">"title"</span>: <span class="code-string">"Cursor vs Claude Code : quel IDE IA choisir ?"</span>,
+    <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+    <span class="code-key">"pillarLabel"</span>: <span class="code-string">"Education / IA"</span>,
+    <span class="code-key">"potential"</span>: <span class="code-string">"tres_fort"</span>,
+    <span class="code-key">"potentialLabel"</span>: <span class="code-string">"Tres fort"</span>
+  }
+}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 7: get_stats -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">get_stats</span>
+          <div class="tool-badges">
+            <span class="badge read">LECTURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Retourne les KPIs actuels : stats audience, productivite (projets, publications, streak), repartition par pilier et gamification (niveau, XP).</p>
+
+        <p class="params-title">Parametres</p>
+        <p style="font-size: 13px; color: var(--text-3); margin-bottom: 12px;">Aucun parametre requis.</p>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"get_stats"</span>,
+    <span class="code-key">"arguments"</span>: {}
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>{
+  <span class="code-key">"audience"</span>: {
+    <span class="code-key">"youtube"</span>: <span class="code-number">342</span>,
+    <span class="code-key">"instagram"</span>: <span class="code-number">1250</span>,
+    <span class="code-key">"tiktok"</span>: <span class="code-number">89</span>,
+    <span class="code-key">"facebook"</span>: <span class="code-number">560</span>
+  },
+  <span class="code-key">"goals"</span>: { <span class="code-key">"youtube"</span>: <span class="code-number">1000</span>, <span class="code-key">"instagram"</span>: <span class="code-number">5000</span>, ... },
+  <span class="code-key">"productivity"</span>: {
+    <span class="code-key">"totalProjects"</span>: <span class="code-number">8</span>,
+    <span class="code-key">"published"</span>: <span class="code-number">3</span>,
+    <span class="code-key">"ready"</span>: <span class="code-number">2</span>,
+    <span class="code-key">"inProgress"</span>: <span class="code-number">3</span>,
+    <span class="code-key">"totalCascadePublished"</span>: <span class="code-number">15</span>,
+    <span class="code-key">"totalIdeas"</span>: <span class="code-number">30</span>,
+    <span class="code-key">"unusedIdeas"</span>: <span class="code-number">22</span>
+  },
+  <span class="code-key">"pillarDistribution"</span>: {
+    <span class="code-key">"education"</span>: { <span class="code-key">"label"</span>: <span class="code-string">"Education / IA"</span>, <span class="code-key">"count"</span>: <span class="code-number">4</span>, <span class="code-key">"percent"</span>: <span class="code-number">50</span> },
+    <span class="code-comment">// ... autres piliers</span>
+  },
+  <span class="code-key">"streak"</span>: <span class="code-number">3</span>,
+  <span class="code-key">"gamification"</span>: {
+    <span class="code-key">"level"</span>: <span class="code-number">5</span>,
+    <span class="code-key">"xp"</span>: <span class="code-number">240</span>,
+    <span class="code-key">"streak"</span>: <span class="code-number">7</span>,
+    <span class="code-key">"totalQuests"</span>: <span class="code-number">28</span>
+  }
+}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 8: get_quests -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">get_quests</span>
+          <div class="tool-badges">
+            <span class="badge read">LECTURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Retourne les quetes quotidiennes du jour avec leur progression. 4 quetes sont generees chaque jour parmi 8 templates. Inclut les infos de profil gamification.</p>
+
+        <p class="params-title">Parametres</p>
+        <p style="font-size: 13px; color: var(--text-3); margin-bottom: 12px;">Aucun parametre requis.</p>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"get_quests"</span>,
+    <span class="code-key">"arguments"</span>: {}
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>{
+  <span class="code-key">"date"</span>: <span class="code-string">"2026-02-28"</span>,
+  <span class="code-key">"quests"</span>: [
+    {
+      <span class="code-key">"id"</span>: <span class="code-string">"quest-0"</span>,
+      <span class="code-key">"title"</span>: <span class="code-string">"Creer un nouveau projet"</span>,
+      <span class="code-key">"type"</span>: <span class="code-string">"project"</span>,
+      <span class="code-key">"xp"</span>: <span class="code-number">60</span>,
+      <span class="code-key">"target"</span>: <span class="code-number">1</span>,
+      <span class="code-key">"progress"</span>: <span class="code-number">0</span>,
+      <span class="code-key">"done"</span>: <span class="code-keyword">false</span>
+    },
+    <span class="code-comment">// ... 3 autres quetes</span>
+  ],
+  <span class="code-key">"bonusCompleted"</span>: <span class="code-keyword">false</span>,
+  <span class="code-key">"bonusXP"</span>: <span class="code-number">200</span>,
+  <span class="code-key">"profile"</span>: {
+    <span class="code-key">"level"</span>: <span class="code-number">5</span>,
+    <span class="code-key">"xp"</span>: <span class="code-number">240</span>,
+    <span class="code-key">"streak"</span>: <span class="code-number">7</span>,
+    <span class="code-key">"totalQuests"</span>: <span class="code-number">28</span>
+  }
+}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 9: complete_quest -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">complete_quest</span>
+          <div class="tool-badges">
+            <span class="badge write">ECRITURE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Marque une quete quotidienne comme completee et attribue les XP. Si toutes les 4 quetes sont completees, un bonus de +200 XP est accorde et le streak s'incremente.</p>
+
+        <p class="params-title">Parametres</p>
+        <table class="params-table">
+          <tr><th>Nom</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr>
+            <td class="param-name">questId</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>ID de la quete : <code>quest-0</code>, <code>quest-1</code>, <code>quest-2</code>, <code>quest-3</code></td>
+          </tr>
+        </table>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"complete_quest"</span>,
+    <span class="code-key">"arguments"</span>: {
+      <span class="code-key">"questId"</span>: <span class="code-string">"quest-0"</span>
+    }
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>{
+  <span class="code-key">"message"</span>: <span class="code-string">"Quete \"Creer un nouveau projet\" completee ! +60 XP"</span>,
+  <span class="code-key">"quest"</span>: {
+    <span class="code-key">"id"</span>: <span class="code-string">"quest-0"</span>,
+    <span class="code-key">"title"</span>: <span class="code-string">"Creer un nouveau projet"</span>,
+    <span class="code-key">"xp"</span>: <span class="code-number">60</span>
+  },
+  <span class="code-key">"profile"</span>: {
+    <span class="code-key">"level"</span>: <span class="code-number">5</span>,
+    <span class="code-key">"xp"</span>: <span class="code-number">300</span>,
+    <span class="code-key">"streak"</span>: <span class="code-number">7</span>
+  },
+  <span class="code-key">"allQuestsCompleted"</span>: <span class="code-keyword">false</span>,
+  <span class="code-key">"bonusXp"</span>: <span class="code-number">0</span>
+}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 10: search_content -->
+      <div class="tool-card glass">
+        <div class="tool-header">
+          <span class="tool-name">search_content</span>
+          <div class="tool-badges">
+            <span class="badge search">RECHERCHE</span>
+          </div>
+        </div>
+        <p class="tool-desc">Recherche par mot-cle dans les projets et les idees. Cherche dans les titres, notes, formats, piliers et statuts.</p>
+
+        <p class="params-title">Parametres</p>
+        <table class="params-table">
+          <tr><th>Nom</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr>
+            <td class="param-name">query</td>
+            <td class="param-type">string</td>
+            <td><span class="param-req required">requis</span></td>
+            <td>Mot-cle de recherche (insensible a la casse)</td>
+          </tr>
+        </table>
+
+        <button class="example-toggle" onclick="toggleExample(this)">&#x25B6; Voir l'exemple</button>
+        <div class="example-content">
+          <p class="example-label">Requete</p>
+          <pre>{
+  <span class="code-key">"method"</span>: <span class="code-string">"tools/call"</span>,
+  <span class="code-key">"params"</span>: {
+    <span class="code-key">"name"</span>: <span class="code-string">"search_content"</span>,
+    <span class="code-key">"arguments"</span>: {
+      <span class="code-key">"query"</span>: <span class="code-string">"IA"</span>
+    }
+  }
+}</pre>
+          <p class="example-label">Reponse</p>
+          <pre>{
+  <span class="code-key">"query"</span>: <span class="code-string">"IA"</span>,
+  <span class="code-key">"totalResults"</span>: <span class="code-number">15</span>,
+  <span class="code-key">"projects"</span>: [
+    {
+      <span class="code-key">"type"</span>: <span class="code-string">"project"</span>,
+      <span class="code-key">"id"</span>: <span class="code-string">"tf-m4abc12-xz9k3w2"</span>,
+      <span class="code-key">"title"</span>: <span class="code-string">"5 outils IA pour ton business"</span>,
+      <span class="code-key">"pillar"</span>: <span class="code-string">"education"</span>,
+      <span class="code-key">"status"</span>: <span class="code-string">"en_cours"</span>,
+      <span class="code-key">"progress"</span>: { ... }
+    }
+  ],
+  <span class="code-key">"ideas"</span>: [
+    {
+      <span class="code-key">"type"</span>: <span class="code-string">"idea"</span>,
+      <span class="code-key">"id"</span>: <span class="code-string">"idea-005"</span>,
+      <span class="code-key">"title"</span>: <span class="code-string">"Automatiser son business avec des agents IA"</span>,
+      <span class="code-key">"format"</span>: <span class="code-string">"Tutoriel avance"</span>,
+      <span class="code-key">"potential"</span>: <span class="code-string">"fort"</span>,
+      <span class="code-key">"used"</span>: <span class="code-keyword">false</span>
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== QUICK START ===== -->
+    <section class="section" id="quickstart">
+      <h2 class="section-title">
+        <span class="icon-circle pink">&#x1F680;</span>
+        Quick Start
+      </h2>
+
+      <div class="glass" style="padding: 24px;">
+        <p style="font-size: 14px; color: var(--text-2); margin-bottom: 18px;">
+          Une fois le serveur MCP connecte a Claude, tu peux interagir avec Tribal Flow en langage naturel. Voici quelques exemples de prompts :
+        </p>
+
+        <div class="info-box tip">
+          <strong>Planifier une semaine :</strong> "Montre-moi tous mes projets en cours et cree un nouveau projet 'Build Tribal Ops en live' pour la semaine 10, pilier portfolio."
+        </div>
+
+        <div class="info-box tip">
+          <strong>Brainstorm idees :</strong> "Liste mes idees education non utilisees a fort potentiel, puis ajoute 3 nouvelles idees de tutoriels IA."
+        </div>
+
+        <div class="info-box tip">
+          <strong>Suivi production :</strong> "Passe la video YouTube du projet X en 'publie', puis le short #1 en 'pret'. Montre-moi les stats apres."
+        </div>
+
+        <div class="info-box tip">
+          <strong>Gamification :</strong> "Quelles sont mes quetes du jour ? Complete la quete quest-0 et montre mon niveau actuel."
+        </div>
+
+        <div class="info-box tip">
+          <strong>Recherche :</strong> "Cherche tout ce qui concerne 'WhatsApp' dans mes projets et idees."
+        </div>
+      </div>
+
+      <div class="info-box warn" style="margin-top: 18px;">
+        <strong>Note :</strong> Les modifications faites via le serveur MCP sont ecrites directement dans les fichiers JSON. Si l'application Electron Tribal Flow est ouverte, il faut la recharger (Cmd+R) pour voir les changements.
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+      <p>Tribal Flow MCP Server v1.0.0 &mdash; Tribal Enterprises SARL</p>
+      <p style="margin-top: 6px;">Protocole : <a href="https://modelcontextprotocol.io" target="_blank">Model Context Protocol (MCP)</a> &middot; JSON-RPC 2.0 over stdio</p>
+    </footer>
+
+  </div>
+
+  <script>
+    function toggleExample(btn) {
+      const content = btn.nextElementSibling;
+      const isOpen = content.classList.contains('open');
+      content.classList.toggle('open');
+      btn.innerHTML = (isOpen ? '&#x25B6;' : '&#x25BC;') + ' ' + (isOpen ? 'Voir l\'exemple' : 'Masquer l\'exemple');
+    }
+  </script>
+</body>
+</html>
