@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https:; connect-src 'self' https:;">
+  <title>Tribal Flow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Animated Background Mesh -->
+  <div class="bg-mesh" aria-hidden="true">
+    <div class="bg-blob bg-1"></div>
+    <div class="bg-blob bg-2"></div>
+    <div class="bg-blob bg-3"></div>
+  </div>
+
+  <div class="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+      <div class="sb-top">
+        <div class="logo" id="sidebar-avatar">
+          <img id="sidebar-avatar-img" src="" alt="" style="display:none" />
+          <span id="sidebar-avatar-fallback">TF</span>
+        </div>
+        <div class="level-ring" id="level-badge" title="Niveau 1">
+          <svg class="level-svg" viewBox="0 0 36 36"><circle class="level-bg" cx="18" cy="18" r="15.9"/><circle class="level-fg" id="level-ring-fg" cx="18" cy="18" r="15.9" stroke-dasharray="0 100"/></svg>
+          <span class="level-num" id="level-num">1</span>
+        </div>
+        <nav class="sb-nav">
+          <button class="nav-btn active" data-view="dashboard" title="Dashboard">
+            <i data-lucide="layout-dashboard"></i>
+          </button>
+          <button class="nav-btn" data-view="pipeline" title="Pipeline">
+            <i data-lucide="workflow"></i>
+          </button>
+          <button class="nav-btn" data-view="calendar" title="Calendrier">
+            <i data-lucide="calendar-days"></i>
+          </button>
+          <button class="nav-btn" data-view="ideas" title="Idées">
+            <i data-lucide="sparkles"></i>
+          </button>
+          <button class="nav-btn" data-view="tasks" title="Tâches">
+            <i data-lucide="check-square"></i>
+          </button>
+          <button class="nav-btn" data-view="timer" title="Timer">
+            <i data-lucide="timer"></i>
+          </button>
+          <button class="nav-btn" data-view="thumbnails" title="Miniatures">
+            <i data-lucide="image"></i>
+          </button>
+        </nav>
+      </div>
+      <div class="sb-bottom">
+        <button class="nav-btn" data-view="mcp-docs" title="MCP Docs">
+          <i data-lucide="book-open"></i>
+        </button>
+        <button class="theme-toggle" id="theme-toggle" title="Changer le thème">
+          <i data-lucide="sun" class="ico-light"></i>
+          <i data-lucide="moon" class="ico-dark"></i>
+        </button>
+        <button class="nav-btn" data-view="settings" title="Paramètres">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- === DASHBOARD === -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-top">
+          <h1>Dashboard</h1>
+          <span class="pill" id="current-week-indicator">Semaine --</span>
+        </div>
+
+        <!-- XP Bar -->
+        <div class="xp-section glass">
+          <div class="xp-info">
+            <div class="xp-left"><i data-lucide="zap"></i><span>Niveau <strong id="xp-level">1</strong></span></div>
+            <span class="xp-nums"><span id="xp-current">0</span> / <span id="xp-next">100</span> XP</span>
+          </div>
+          <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        </div>
+
+        <!-- Daily Quests -->
+        <div class="quests-section">
+          <div class="quests-head">
+            <h2 class="section-head"><i data-lucide="swords"></i> Quêtes du jour</h2>
+            <span class="badge sm" id="quests-bonus" style="background:rgba(245,158,11,0.1);color:#F59E0B">Bonus: +200 XP</span>
+          </div>
+          <div class="quests-grid" id="quests-grid"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat glass" id="stat-projects">
+            <div class="stat-ico blue"><i data-lucide="folder-open"></i></div>
+            <div class="stat-data">
+              <span class="stat-val">0</span>
+              <span class="stat-lbl">Projets actifs</span>
+            </div>
+          </div>
+          <div class="stat glass" id="stat-ready">
+            <div class="stat-ico green"><i data-lucide="check-circle-2"></i></div>
+            <div class="stat-data">
+              <span class="stat-val">0</span>
+              <span class="stat-lbl">Contenus prêts</span>
+            </div>
+          </div>
+          <div class="stat glass" id="stat-published">
+            <div class="stat-ico purple"><i data-lucide="rocket"></i></div>
+            <div class="stat-data">
+              <span class="stat-val">0</span>
+              <span class="stat-lbl">Publiés ce mois</span>
+            </div>
+          </div>
+          <div class="stat glass" id="stat-streak">
+            <div class="stat-ico orange"><i data-lucide="flame"></i></div>
+            <div class="stat-data">
+              <span class="stat-val">0</span>
+              <span class="stat-lbl">Streak semaines</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-cols">
+          <div class="dash-main">
+            <h2 class="section-head">Projets en cours</h2>
+            <div id="dashboard-projects"></div>
+          </div>
+          <div class="dash-side">
+            <h2 class="section-head">KPIs Audience</h2>
+            <div class="kpi-stack">
+              <div class="kpi glass" id="kpi-youtube">
+                <div class="kpi-head">
+                  <div class="kpi-ico yt"><i data-lucide="youtube"></i></div>
+                  <span class="kpi-name">YouTube</span>
+                  <span class="kpi-val">0</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-fill yt"></div></div>
+                <span class="kpi-sub">Objectif : --</span>
+              </div>
+              <div class="kpi glass" id="kpi-instagram">
+                <div class="kpi-head">
+                  <div class="kpi-ico ig"><i data-lucide="instagram"></i></div>
+                  <span class="kpi-name">Instagram</span>
+                  <span class="kpi-val">0</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-fill ig"></div></div>
+                <span class="kpi-sub">Objectif : --</span>
+              </div>
+              <div class="kpi glass" id="kpi-tiktok">
+                <div class="kpi-head">
+                  <div class="kpi-ico tt"><i data-lucide="music-2"></i></div>
+                  <span class="kpi-name">TikTok</span>
+                  <span class="kpi-val">0</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-fill tt"></div></div>
+                <span class="kpi-sub">Objectif : --</span>
+              </div>
+              <div class="kpi glass" id="kpi-facebook">
+                <div class="kpi-head">
+                  <div class="kpi-ico fb"><i data-lucide="facebook"></i></div>
+                  <span class="kpi-name">Facebook</span>
+                  <span class="kpi-val">0</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-fill fb"></div></div>
+                <span class="kpi-sub">Objectif : --</span>
+              </div>
+              <div class="kpi glass" id="kpi-x">
+                <div class="kpi-head">
+                  <div class="kpi-ico xp"><i data-lucide="twitter"></i></div>
+                  <span class="kpi-name">X (Twitter)</span>
+                  <span class="kpi-val">0</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-fill xp"></div></div>
+                <span class="kpi-sub">Objectif : --</span>
+              </div>
+              <div class="kpi glass" id="kpi-threads">
+                <div class="kpi-head">
+                  <div class="kpi-ico th"><i data-lucide="at-sign"></i></div>
+                  <span class="kpi-name">Threads</span>
+                  <span class="kpi-val">0</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-fill th"></div></div>
+                <span class="kpi-sub">Objectif : --</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === PIPELINE === -->
+      <section class="view" id="view-pipeline">
+        <div class="view-top">
+          <h1>Pipeline Cascade</h1>
+          <div class="view-actions">
+            <button class="btn primary" id="btn-new-project">
+              <i data-lucide="plus"></i><span>Nouveau Projet</span>
+            </button>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="filter-item">
+            <label>Statut</label>
+            <select id="filter-status" class="sel">
+              <option value="all">Tous</option>
+              <option value="a_faire">À faire</option>
+              <option value="en_cours">En cours</option>
+              <option value="pret">Prêt</option>
+              <option value="publie">Publié</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label>Pilier</label>
+            <select id="filter-pillar" class="sel">
+              <option value="all">Tous</option>
+              <option value="education">Éducation / IA</option>
+              <option value="portfolio">Portfolio</option>
+              <option value="preuve">Preuve Sociale</option>
+              <option value="offres">Offres & Services</option>
+              <option value="mindset">Mindset</option>
+            </select>
+          </div>
+        </div>
+        <div id="pipeline-projects" class="proj-grid"></div>
+      </section>
+
+      <!-- === CALENDAR === -->
+      <section class="view" id="view-calendar">
+        <div class="view-top">
+          <h1>Calendrier</h1>
+          <div class="cal-nav">
+            <button class="btn icon" id="btn-cal-prev"><i data-lucide="chevron-left"></i></button>
+            <span class="pill" id="cal-week-label">Semaine --</span>
+            <button class="btn icon" id="btn-cal-next"><i data-lucide="chevron-right"></i></button>
+          </div>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-day glass"><div class="cal-head"><span class="cal-name">Lun</span><span class="cal-date" id="cal-date-0"></span><span class="cal-badge script">Script</span></div><div class="cal-tasks" id="cal-day-0"></div></div>
+          <div class="cal-day glass"><div class="cal-head"><span class="cal-name">Mar</span><span class="cal-date" id="cal-date-1"></span><span class="cal-badge tournage">Tournage</span></div><div class="cal-tasks" id="cal-day-1"></div></div>
+          <div class="cal-day glass"><div class="cal-head"><span class="cal-name">Mer</span><span class="cal-date" id="cal-date-2"></span><span class="cal-badge montage">Montage</span></div><div class="cal-tasks" id="cal-day-2"></div></div>
+          <div class="cal-day glass"><div class="cal-head"><span class="cal-name">Jeu</span><span class="cal-date" id="cal-date-3"></span><span class="cal-badge pub">Pub</span></div><div class="cal-tasks" id="cal-day-3"></div></div>
+          <div class="cal-day glass"><div class="cal-head"><span class="cal-name">Ven</span><span class="cal-date" id="cal-date-4"></span><span class="cal-badge pub">Pub</span></div><div class="cal-tasks" id="cal-day-4"></div></div>
+          <div class="cal-day glass"><div class="cal-head"><span class="cal-name">Sam</span><span class="cal-date" id="cal-date-5"></span><span class="cal-badge pub">Pub</span></div><div class="cal-tasks" id="cal-day-5"></div></div>
+          <div class="cal-day glass"><div class="cal-head"><span class="cal-name">Dim</span><span class="cal-date" id="cal-date-6"></span></div><div class="cal-tasks" id="cal-day-6"></div></div>
+        </div>
+      </section>
+
+      <!-- === IDEAS === -->
+      <section class="view" id="view-ideas">
+        <div class="view-top">
+          <h1>Banque d'Idées</h1>
+          <div class="view-actions">
+            <button class="btn secondary" id="btn-suggest-ideas"><i data-lucide="lightbulb"></i><span>Suggestions IA</span></button>
+            <button class="btn secondary" id="btn-export-ideas"><i data-lucide="download"></i><span>Exporter</span></button>
+            <button class="btn secondary" id="btn-import-ideas"><i data-lucide="upload"></i><span>Importer JSON</span></button>
+            <input type="file" id="input-import-ideas" accept=".json" style="display:none">
+            <button class="btn primary" id="btn-new-idea">
+              <i data-lucide="plus"></i><span>Nouvelle Idée</span>
+            </button>
+          </div>
+        </div>
+        <div class="distrib glass" id="pillar-distribution"></div>
+        <div class="filters">
+          <div class="filter-item">
+            <label>Pilier</label>
+            <select id="filter-idea-pillar" class="sel">
+              <option value="all">Tous</option>
+              <option value="education">Éducation</option>
+              <option value="portfolio">Portfolio</option>
+              <option value="preuve">Preuve Sociale</option>
+              <option value="offres">Offres</option>
+              <option value="mindset">Mindset</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label>Potentiel</label>
+            <select id="filter-idea-potential" class="sel">
+              <option value="all">Tous</option>
+              <option value="tres_fort">Très fort</option>
+              <option value="fort">Fort</option>
+              <option value="moyen">Moyen</option>
+            </select>
+          </div>
+          <div class="filter-item grow">
+            <label>Recherche</label>
+            <input type="text" id="search-ideas" class="input" placeholder="Rechercher une idée...">
+          </div>
+        </div>
+        <div id="ideas-grid" class="ideas-grid"></div>
+      </section>
+
+      <!-- === TASKS === -->
+      <section class="view" id="view-tasks">
+        <div class="view-top">
+          <h1>Tâches</h1>
+          <div class="view-actions">
+            <button class="btn secondary" id="btn-task-analytics"><i data-lucide="bar-chart-3"></i><span>Analytiques</span></button>
+            <button class="btn primary" id="btn-new-task"><i data-lucide="plus"></i><span>Nouvelle tâche</span></button>
+          </div>
+        </div>
+
+        <!-- Timer Pomodoro (visible quand actif) -->
+        <div class="task-timer glass" id="task-timer" style="display:none;">
+          <div class="timer-task-info">
+            <span class="timer-task-name" id="timer-task-name">--</span>
+            <span class="badge sm" id="timer-type-badge">Focus</span>
+          </div>
+          <div class="timer-circle-wrap">
+            <svg class="timer-svg" viewBox="0 0 120 120">
+              <circle class="timer-bg" cx="60" cy="60" r="54" />
+              <circle class="timer-fg" id="timer-progress" cx="60" cy="60" r="54" />
+            </svg>
+            <span class="timer-display" id="timer-display">25:00</span>
+          </div>
+          <div class="timer-controls">
+            <button class="btn icon" id="btn-timer-play" title="Démarrer"><i data-lucide="play"></i></button>
+            <button class="btn icon" id="btn-timer-pause" title="Pause" style="display:none;"><i data-lucide="pause"></i></button>
+            <button class="btn icon" id="btn-timer-stop" title="Arrêter"><i data-lucide="square"></i></button>
+          </div>
+        </div>
+
+        <!-- Kanban Board -->
+        <div class="kanban-board" id="kanban-board">
+          <div class="kanban-column" data-status="a_faire">
+            <div class="kanban-col-head">
+              <span class="kanban-col-dot a-faire"></span>
+              <span class="kanban-col-title">À faire</span>
+              <span class="kanban-col-count" id="count-a-faire">0</span>
+            </div>
+            <div class="kanban-col-body" id="col-a-faire"></div>
+          </div>
+          <div class="kanban-column" data-status="en_cours">
+            <div class="kanban-col-head">
+              <span class="kanban-col-dot en-cours"></span>
+              <span class="kanban-col-title">En cours</span>
+              <span class="kanban-col-count" id="count-en-cours">0</span>
+            </div>
+            <div class="kanban-col-body" id="col-en-cours"></div>
+          </div>
+          <div class="kanban-column" data-status="termine">
+            <div class="kanban-col-head">
+              <span class="kanban-col-dot termine"></span>
+              <span class="kanban-col-title">Terminé</span>
+              <span class="kanban-col-count" id="count-termine">0</span>
+            </div>
+            <div class="kanban-col-body" id="col-termine"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === TIMER === -->
+      <section class="view" id="view-timer">
+        <div class="view-top">
+          <h1>Timer</h1>
+          <div class="view-actions">
+            <button class="btn secondary" id="btn-timer-history"><i data-lucide="bar-chart-3"></i><span>Historique</span></button>
+          </div>
+        </div>
+
+        <div class="timer-page">
+          <!-- Colonne gauche : Timer -->
+          <div class="timer-main glass">
+            <!-- Lien vers tâche (optionnel) -->
+            <div class="timer-linked-task">
+              <select id="timer-page-task" class="sel">
+                <option value="">Aucune tâche liée</option>
+              </select>
+            </div>
+
+            <!-- Cercle Timer -->
+            <div class="timer-circle-lg">
+              <svg class="timer-svg-lg" viewBox="0 0 200 200">
+                <circle class="timer-bg-lg" cx="100" cy="100" r="90" />
+                <circle class="timer-fg-lg" id="timer-page-progress" cx="100" cy="100" r="90" />
+              </svg>
+              <div class="timer-center">
+                <span class="timer-display-lg" id="timer-page-display">25:00</span>
+                <span class="timer-label-lg" id="timer-page-label">Focus</span>
+              </div>
+            </div>
+
+            <!-- Réglage durée -->
+            <div class="timer-duration-row">
+              <button class="btn icon timer-dur-btn" id="btn-timer-minus" title="-5 min"><i data-lucide="minus"></i></button>
+              <span class="timer-duration-val" id="timer-page-duration">25 min</span>
+              <button class="btn icon timer-dur-btn" id="btn-timer-plus" title="+5 min"><i data-lucide="plus"></i></button>
+            </div>
+
+            <!-- Presets rapides -->
+            <div class="timer-presets">
+              <button class="btn secondary sm timer-preset" data-minutes="15">15 min</button>
+              <button class="btn secondary sm timer-preset active" data-minutes="25">25 min</button>
+              <button class="btn secondary sm timer-preset" data-minutes="45">45 min</button>
+              <button class="btn secondary sm timer-preset" data-minutes="60">1h</button>
+              <button class="btn secondary sm timer-preset" data-minutes="90">1h30</button>
+            </div>
+
+            <!-- Boutons contrôle -->
+            <div class="timer-page-controls">
+              <button class="btn primary btn-lg" id="btn-timer-page-start">
+                <i data-lucide="play"></i><span>Démarrer la session</span>
+              </button>
+              <button class="btn secondary btn-lg" id="btn-timer-page-pause" style="display:none;">
+                <i data-lucide="pause"></i><span>Pause</span>
+              </button>
+              <button class="btn danger btn-lg" id="btn-timer-page-stop" style="display:none;">
+                <i data-lucide="square"></i><span>Arrêter</span>
+              </button>
+            </div>
+
+            <!-- Compteur sessions -->
+            <div class="timer-session-count" id="timer-session-count">
+              Session 0 / 4
+            </div>
+          </div>
+
+          <!-- Colonne droite : Stats du jour -->
+          <div class="timer-stats">
+            <div class="timer-stat-card glass">
+              <div class="analytics-val" id="timer-stat-focus">0h 0m</div>
+              <div class="analytics-lbl">Focus aujourd'hui</div>
+            </div>
+            <div class="timer-stat-card glass">
+              <div class="analytics-val" id="timer-stat-sessions">0</div>
+              <div class="analytics-lbl">Sessions complétées</div>
+            </div>
+            <div class="timer-stat-card glass">
+              <div class="analytics-val" id="timer-stat-tasks">0</div>
+              <div class="analytics-lbl">Tâches terminées</div>
+            </div>
+
+            <!-- Chart semaine -->
+            <div class="timer-week-chart glass">
+              <h3>Cette semaine</h3>
+              <div class="analytics-chart" id="timer-weekly-chart"></div>
+            </div>
+
+            <!-- Sessions récentes -->
+            <div class="timer-recent glass">
+              <h3>Sessions récentes</h3>
+              <div id="timer-recent-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === THUMBNAILS === -->
+      <section class="view" id="view-thumbnails">
+        <div class="view-top">
+          <h1>Miniatures</h1>
+          <span class="pill">Fal.ai</span>
+        </div>
+
+        <!-- Extracteur de miniatures YouTube -->
+        <div class="thumb-extractor glass">
+          <div class="thumb-extractor-header">
+            <h2><i data-lucide="youtube"></i> Extraire une miniature YouTube</h2>
+          </div>
+          <div class="thumb-extractor-row">
+            <input type="text" id="yt-thumb-url" class="input" placeholder="Colle un lien YouTube... Ex: https://youtube.com/watch?v=xxxxx" style="flex:1" />
+            <button class="btn primary" id="btn-yt-extract"><i data-lucide="download"></i><span>Extraire</span></button>
+          </div>
+          <div id="yt-thumb-result" class="yt-thumb-result" style="display:none;">
+            <img id="yt-thumb-img" class="thumb-studio-img" alt="Miniature YouTube" />
+            <div class="thumb-studio-actions" style="margin-top:8px">
+              <a id="btn-yt-download-maxres" class="btn secondary sm" download="thumbnail-maxres.jpg" target="_blank"><i data-lucide="download"></i><span>Max Res (1280×720)</span></a>
+              <a id="btn-yt-download-sd" class="btn secondary sm" download="thumbnail-sd.jpg" target="_blank"><i data-lucide="download"></i><span>SD (640×480)</span></a>
+              <button class="btn secondary sm" id="btn-yt-use-as-ref"><i data-lucide="image-plus"></i><span>Utiliser comme référence</span></button>
+            </div>
+            <p id="yt-thumb-meta" class="script-meta" style="margin-top:6px"></p>
+          </div>
+        </div>
+
+        <!-- Générateur IA -->
+        <div class="thumb-studio glass">
+          <div class="thumb-studio-grid">
+            <!-- Colonne gauche : inputs -->
+            <div class="thumb-studio-inputs">
+              <div class="field">
+                <label>Prompt</label>
+                <textarea id="studio-thumb-prompt" class="textarea" rows="4" placeholder="Décris la miniature souhaitée...&#10;Ex: Miniature YouTube tech, fond bleu néon, texte 'CLAUDE CODE', homme africain surpris, style cinématique"></textarea>
+              </div>
+
+              <div class="thumb-studio-uploads">
+                <div class="thumb-upload-zone" id="studio-ref-zone">
+                  <input type="file" id="studio-ref-input" accept="image/*" style="display:none" />
+                  <div class="thumb-preview" id="studio-ref-preview">
+                    <i data-lucide="image-plus"></i>
+                    <span>Référence</span>
+                    <small>Style / layout</small>
+                  </div>
+                </div>
+                <div class="thumb-upload-zone" id="studio-face-zone">
+                  <input type="file" id="studio-face-input" accept="image/*" style="display:none" />
+                  <div class="thumb-preview" id="studio-face-preview">
+                    <i data-lucide="user"></i>
+                    <span>Visage</span>
+                    <small>Ta photo</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="thumb-studio-options">
+                <div class="field">
+                  <label>Modèle</label>
+                  <select id="studio-thumb-model" class="sel">
+                    <option value="seedream">Seedream 4.5 — $0.04</option>
+                    <option value="nano-banana-pro">Nano Banana Pro — $0.15</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Format / Ratio</label>
+                  <select id="studio-thumb-ratio" class="sel">
+                    <option value="landscape_16_9">Paysage 16:9 (YouTube)</option>
+                    <option value="landscape_4_3">Paysage 4:3</option>
+                    <option value="square_hd">Carré HD 1:1</option>
+                    <option value="portrait_4_3">Portrait 4:3</option>
+                    <option value="portrait_16_9">Portrait 9:16 (Reels/TikTok)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Projet (optionnel)</label>
+                  <select id="studio-thumb-project" class="sel">
+                    <option value="">— Aucun —</option>
+                  </select>
+                </div>
+              </div>
+
+              <button class="btn primary" id="btn-studio-generate" style="width:100%">
+                <i data-lucide="wand-2"></i><span>Générer la miniature</span>
+              </button>
+            </div>
+
+            <!-- Colonne droite : résultat -->
+            <div class="thumb-studio-result">
+              <div id="studio-thumb-empty" class="thumb-studio-empty">
+                <i data-lucide="image"></i>
+                <p>Ta miniature apparaîtra ici</p>
+              </div>
+              <div id="studio-thumb-loading" class="script-loading" style="display:none;">
+                <div class="script-loading-pulse"></div>
+                <span>Génération en cours...</span>
+              </div>
+              <div id="studio-thumb-result" style="display:none;">
+                <img id="studio-thumb-img" class="thumb-studio-img" alt="Miniature générée" />
+                <div class="thumb-studio-actions">
+                  <a id="btn-studio-download" class="btn secondary sm" download="thumbnail.png"><i data-lucide="download"></i><span>Télécharger</span></a>
+                  <button class="btn secondary sm" id="btn-studio-copy-prompt"><i data-lucide="copy"></i><span>Copier le prompt</span></button>
+                  <button class="btn secondary sm" id="btn-studio-regenerate"><i data-lucide="refresh-cw"></i><span>Régénérer</span></button>
+                </div>
+                <p id="studio-thumb-meta" class="script-meta" style="margin-top:8px"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Galerie / Historique -->
+        <div class="thumb-gallery-section">
+          <h2>Historique</h2>
+          <div id="studio-thumb-gallery" class="thumb-gallery"></div>
+        </div>
+      </section>
+
+      <!-- === MCP DOCS === -->
+      <section class="view" id="view-mcp-docs">
+        <div class="view-top">
+          <h1>MCP Documentation</h1>
+          <span class="pill" id="mcp-tool-count">28 outils</span>
+        </div>
+        <div class="mcp-docs-intro glass">
+          <div class="mcp-docs-intro-icon"><i data-lucide="cpu"></i></div>
+          <div class="mcp-docs-intro-text">
+            <h3>Tribal Flow MCP Server</h3>
+            <p>Connecte Claude (Desktop, Code, Web) a tes donnees Tribal Flow. Gere tes projets, taches, scripts, miniatures et plus directement depuis une conversation Claude.</p>
+            <div class="mcp-transport-list">
+              <div class="mcp-transport"><span class="mcp-transport-badge stdio">stdio</span><code>node mcp-server.js</code><span class="mcp-transport-usage">Claude Code / Desktop</span></div>
+              <div class="mcp-transport"><span class="mcp-transport-badge http">HTTP</span><code>POST http://localhost:3847/mcp</code><span class="mcp-transport-usage">Local (Electron)</span></div>
+              <div class="mcp-transport"><span class="mcp-transport-badge https">HTTPS</span><code>https://tribalprint.ci/flow-mcp/</code><span class="mcp-transport-usage">Claude.ai Web</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="mcp-search-bar">
+          <i data-lucide="search"></i>
+          <input type="text" id="mcp-search" class="input" placeholder="Rechercher un outil..." />
+        </div>
+        <div class="mcp-categories" id="mcp-categories"></div>
+      </section>
+
+      <!-- === SETTINGS === -->
+      <section class="view" id="view-settings">
+        <div class="view-top"><h1>Paramètres</h1></div>
+        <div class="set-card glass">
+          <h2>Profil</h2>
+          <div class="set-group">
+            <label for="settings-name">Nom</label>
+            <input type="text" id="settings-name" class="input" placeholder="Votre nom">
+          </div>
+          <div class="set-group">
+            <label>Photo de profil</label>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="logo" id="settings-avatar-preview" style="width:48px;height:48px;flex-shrink:0;cursor:pointer">
+                <img id="settings-avatar-img" src="" alt="" style="display:none" />
+                <span id="settings-avatar-fallback">TF</span>
+              </div>
+              <button type="button" class="btn btn-outline" id="btn-upload-avatar">
+                <i data-lucide="upload" style="width:16px;height:16px;margin-right:6px"></i> Choisir une photo
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-remove-avatar" style="display:none;color:var(--danger)">
+                Supprimer
+              </button>
+              <input type="file" id="avatar-file-input" accept="image/*" style="display:none" />
+            </div>
+          </div>
+        </div>
+        <div class="set-card glass">
+          <h2>Objectifs KPI</h2>
+          <div class="set-grid">
+            <div class="set-group"><label><i data-lucide="youtube"></i>YouTube</label><input type="number" id="settings-goal-youtube" class="input" placeholder="10000"></div>
+            <div class="set-group"><label><i data-lucide="instagram"></i>Instagram</label><input type="number" id="settings-goal-instagram" class="input" placeholder="5000"></div>
+            <div class="set-group"><label><i data-lucide="music-2"></i>TikTok</label><input type="number" id="settings-goal-tiktok" class="input" placeholder="20000"></div>
+            <div class="set-group"><label><i data-lucide="facebook"></i>Facebook</label><input type="number" id="settings-goal-facebook" class="input" placeholder="3000"></div>
+            <div class="set-group"><label><i data-lucide="twitter"></i>X (Twitter)</label><input type="number" id="settings-goal-x" class="input" placeholder="5000"></div>
+            <div class="set-group"><label><i data-lucide="at-sign"></i>Threads</label><input type="number" id="settings-goal-threads" class="input" placeholder="5000"></div>
+          </div>
+        </div>
+        <div class="set-card glass">
+          <h2>Notifications & Sons</h2>
+          <div class="set-group"><label class="toggle-row"><span>Effets sonores</span><label class="switch"><input type="checkbox" id="settings-sound" checked><span class="slider"></span></label></label></div>
+          <div class="set-group"><label class="toggle-row"><span>Rappels quotidiens</span><label class="switch"><input type="checkbox" id="settings-notif" checked><span class="slider"></span></label></label></div>
+          <div class="set-group"><label>Heure de rappel</label><input type="time" id="settings-reminder-time" class="input" value="09:00"></div>
+        </div>
+        <div class="set-card glass">
+          <h2>YouTube</h2>
+          <p class="set-desc">Connecte ta chaîne YouTube pour synchroniser automatiquement les vues, likes et commentaires de tes vidéos.</p>
+          <div class="set-group"><label>Clé API YouTube</label><input type="password" id="settings-youtube-key" class="input" placeholder="AIza..."></div>
+          <div class="set-group"><label>ID de la chaîne</label><input type="text" id="settings-youtube-channel" class="input" placeholder="UC..."></div>
+        </div>
+        <div class="set-card glass">
+          <h2>IA — OpenRouter</h2>
+          <div class="set-group"><label>Clé API OpenRouter</label><input type="password" id="settings-openrouter-key" class="input" placeholder="sk-or-v1-..."></div>
+          <div class="set-group"><label>Modèle LLM par défaut</label><select id="settings-openrouter-model" class="sel">
+            <option value="anthropic/claude-sonnet-4-6">Claude Sonnet 4.6 (Recommandé)</option>
+            <option value="anthropic/claude-opus-4-6">Claude Opus 4.6</option>
+            <option value="anthropic/claude-haiku-4-5">Claude Haiku 4.5</option>
+            <option value="openai/gpt-4o">GPT-4o</option>
+            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+          </select></div>
+        </div>
+        <div class="set-card glass">
+          <h2>IA — Fal.ai (Miniatures)</h2>
+          <div class="set-group"><label>Clé API Fal.ai</label><input type="password" id="settings-fal-key" class="input" placeholder="fal-..."></div>
+        </div>
+        <div class="set-card glass">
+          <h2>Prompts IA</h2>
+          <p class="set-desc">Personnalisez le system prompt et les instructions par plateforme et par type (Script / Description). Laissez vide pour utiliser les valeurs par défaut.</p>
+          <div class="set-group">
+            <label>System Prompt (commun à toutes les générations)</label>
+            <textarea id="settings-prompt-system" class="textarea prompt-textarea" rows="6" placeholder="Ex: Tu es un scriptwriter professionnel spécialisé dans..."></textarea>
+          </div>
+          <h3 class="set-subtitle">Prompts Scripts</h3>
+          <div class="prompt-platforms">
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="youtube_long"><i data-lucide="chevron-right"></i><span>YouTube Long (15-25 min)</span></button>
+              <textarea id="settings-prompt-youtube_long" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions script YouTube Long..."></textarea>
+            </div>
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="youtube_short"><i data-lucide="chevron-right"></i><span>YouTube Shorts</span></button>
+              <textarea id="settings-prompt-youtube_short" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions script YouTube Shorts..."></textarea>
+            </div>
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="tiktok"><i data-lucide="chevron-right"></i><span>TikTok</span></button>
+              <textarea id="settings-prompt-tiktok" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions script TikTok..."></textarea>
+            </div>
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="instagram_reel"><i data-lucide="chevron-right"></i><span>Instagram Reels</span></button>
+              <textarea id="settings-prompt-instagram_reel" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions script Instagram Reels..."></textarea>
+            </div>
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="facebook_short"><i data-lucide="chevron-right"></i><span>Facebook Short</span></button>
+              <textarea id="settings-prompt-facebook_short" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions script Facebook Short..."></textarea>
+            </div>
+          </div>
+          <h3 class="set-subtitle">Prompts Descriptions</h3>
+          <div class="prompt-platforms">
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="desc_youtube_long"><i data-lucide="chevron-right"></i><span>Description YouTube Long</span></button>
+              <textarea id="settings-prompt-desc_youtube_long" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions description YouTube Long..."></textarea>
+            </div>
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="desc_youtube_short"><i data-lucide="chevron-right"></i><span>Description YouTube Shorts</span></button>
+              <textarea id="settings-prompt-desc_youtube_short" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions description YouTube Shorts..."></textarea>
+            </div>
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="desc_tiktok"><i data-lucide="chevron-right"></i><span>Caption TikTok</span></button>
+              <textarea id="settings-prompt-desc_tiktok" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions caption TikTok..."></textarea>
+            </div>
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="desc_instagram_reel"><i data-lucide="chevron-right"></i><span>Caption Instagram Reels</span></button>
+              <textarea id="settings-prompt-desc_instagram_reel" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions caption Instagram Reels..."></textarea>
+            </div>
+            <div class="prompt-platform-item">
+              <button class="prompt-toggle" data-prompt="desc_facebook_short"><i data-lucide="chevron-right"></i><span>Texte Facebook Short</span></button>
+              <textarea id="settings-prompt-desc_facebook_short" class="textarea prompt-textarea prompt-collapsed" rows="5" placeholder="Instructions texte Facebook Short..."></textarea>
+            </div>
+          </div>
+          <button class="btn secondary sm" id="btn-reset-prompts"><i data-lucide="rotate-ccw"></i><span>Réinitialiser les prompts par défaut</span></button>
+        </div>
+        <div class="set-card glass">
+          <h2>Serveur Backend</h2>
+          <div class="set-group"><label>URL du serveur</label><input type="text" id="settings-backend-url" class="input" placeholder="http://localhost:3847"></div>
+          <div class="set-group"><label>Clé API</label><input type="text" id="settings-backend-key" class="input" placeholder="tribal-flow-dev-key-2026"></div>
+          <div class="set-group sync-actions">
+            <button class="btn secondary" id="btn-backend-test"><i data-lucide="wifi"></i><span>Tester la connexion</span></button>
+            <button class="btn secondary" id="btn-backend-push"><i data-lucide="upload"></i><span>Envoyer les données</span></button>
+            <button class="btn secondary" id="btn-backend-pull"><i data-lucide="download"></i><span>Récupérer les données</span></button>
+          </div>
+          <div class="sync-status" id="sync-status"></div>
+        </div>
+        <button class="btn primary" id="btn-save-settings"><i data-lucide="save"></i><span>Sauvegarder</span></button>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== MODALS ===== -->
+
+  <div class="modal-wrap" id="modal-new-project">
+    <div class="modal glass">
+      <div class="modal-head"><h2>Nouveau Projet</h2><button class="btn icon modal-x" data-modal="modal-new-project"><i data-lucide="x"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label>Titre</label><input type="text" id="input-project-title" class="input" placeholder="Titre du projet"></div>
+        <div class="field-row">
+          <div class="field"><label>Pilier</label><select id="input-project-pillar" class="sel"><option value="education">Éducation / IA</option><option value="portfolio">Portfolio</option><option value="preuve">Preuve Sociale</option><option value="offres">Offres & Services</option><option value="mindset">Mindset</option></select></div>
+          <div class="field"><label>Semaine</label><input type="number" id="input-project-week" class="input" min="1" max="53" placeholder="9"></div>
+        </div>
+        <div class="field"><label>Notes</label><textarea id="input-project-notes" class="textarea" rows="2" placeholder="Notes..."></textarea></div>
+        <div class="field"><label>Depuis une idée</label><select id="input-project-idea" class="sel"><option value="">-- Aucune --</option></select></div>
+      </div>
+      <div class="modal-foot"><button class="btn secondary" id="btn-cancel-project">Annuler</button><button class="btn primary" id="btn-create-project">Créer le projet</button></div>
+    </div>
+  </div>
+
+  <div class="modal-wrap" id="modal-new-idea">
+    <div class="modal glass">
+      <div class="modal-head"><h2>Nouvelle Idée</h2><button class="btn icon modal-x" data-modal="modal-new-idea"><i data-lucide="x"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label>Titre</label><input type="text" id="input-idea-title" class="input" placeholder="Titre de l'idée"></div>
+        <div class="field-row">
+          <div class="field"><label>Pilier</label><select id="input-idea-pillar" class="sel"><option value="education">Éducation / IA</option><option value="portfolio">Portfolio</option><option value="preuve">Preuve Sociale</option><option value="offres">Offres & Services</option><option value="mindset">Mindset</option></select></div>
+          <div class="field"><label>Format</label><input type="text" id="input-idea-format" class="input" placeholder="Tutoriel, Comparatif..."></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Potentiel</label><select id="input-idea-potential" class="sel"><option value="tres_fort">Très fort</option><option value="fort">Fort</option><option value="moyen">Moyen</option></select></div>
+          <div class="field"><label>Catégorie</label><select id="input-idea-category" class="sel"><option value="long">Long</option><option value="short">Short</option></select></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn secondary" id="btn-cancel-idea">Annuler</button><button class="btn primary" id="btn-create-idea">Ajouter</button></div>
+    </div>
+  </div>
+
+  <div class="modal-wrap" id="modal-project-detail">
+    <div class="modal modal-lg glass">
+      <div class="modal-head">
+        <h2 id="detail-project-title">Projet</h2>
+        <div class="modal-head-right"><span id="detail-project-status"></span><button class="btn icon modal-x" data-modal="modal-project-detail"><i data-lucide="x"></i></button></div>
+      </div>
+      <div class="modal-body">
+        <div class="detail-block"><h3>Checklist Production</h3><div id="detail-checklist" class="checklist"></div></div>
+        <div class="detail-block"><h3>Cascade — 7 Contenus</h3><div id="detail-cascade" class="cascade"></div></div>
+        <div class="detail-block"><h3>Notes</h3><textarea id="detail-notes" class="textarea" rows="3" placeholder="Notes sur ce projet..."></textarea></div>
+
+        <!-- Performances -->
+        <div class="detail-block" id="detail-perf-block" style="display:none;">
+          <div class="script-header">
+            <h3><i data-lucide="bar-chart-3"></i> Performances</h3>
+            <button class="btn secondary sm" id="btn-sync-youtube"><i data-lucide="youtube"></i><span>Sync YouTube</span></button>
+          </div>
+          <div id="detail-perf-grid" class="perf-grid"></div>
+        </div>
+
+        <!-- Scripts IA -->
+        <div class="detail-block">
+          <div class="script-header">
+            <h3><i data-lucide="sparkles"></i> Générateur IA</h3>
+            <button class="btn secondary sm" id="btn-toggle-script-gen"><i data-lucide="wand-2"></i><span>Générer</span></button>
+          </div>
+
+          <!-- Panel de génération -->
+          <div id="script-gen-panel" class="script-gen-panel" style="display:none;">
+            <div class="gen-type-tabs">
+              <button class="gen-type-tab active" data-gen-type="script"><i data-lucide="file-text"></i> Script</button>
+              <button class="gen-type-tab" data-gen-type="description"><i data-lucide="align-left"></i> Description</button>
+            </div>
+            <div class="script-selectors">
+              <div class="field">
+                <label>Format</label>
+                <select id="script-format" class="sel">
+                  <option value="long">Long (15-25 min)</option>
+                  <option value="short">Short (< 90s)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Plateforme</label>
+                <select id="script-platform" class="sel">
+                  <option value="youtube_long">YouTube Long</option>
+                  <option value="youtube_short">YouTube Shorts</option>
+                  <option value="tiktok">TikTok</option>
+                  <option value="instagram_reel">Instagram Reels</option>
+                  <option value="facebook_short">Facebook Short</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Modèle LLM</label>
+                <select id="script-model" class="sel">
+                  <option value="anthropic/claude-sonnet-4-6">Claude Sonnet 4.6</option>
+                  <option value="anthropic/claude-opus-4-6">Claude Opus 4.6</option>
+                  <option value="anthropic/claude-haiku-4-5">Claude Haiku 4.5</option>
+                  <option value="openai/gpt-4o">GPT-4o</option>
+                  <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+                  <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn primary" id="btn-run-script-gen"><i data-lucide="play"></i><span>Générer</span></button>
+          </div>
+
+          <!-- Loading -->
+          <div id="script-loading" class="script-loading" style="display:none;">
+            <div class="script-loading-pulse"></div>
+            <span>Génération en cours...</span>
+          </div>
+
+          <!-- Résultat -->
+          <div id="script-result" class="script-result" style="display:none;">
+            <div class="script-result-head">
+              <span id="script-result-meta" class="script-meta"></span>
+              <div class="script-result-actions">
+                <button class="btn secondary sm" id="btn-copy-script"><i data-lucide="copy"></i><span>Copier</span></button>
+                <button class="btn secondary sm" id="btn-close-script-result"><i data-lucide="x"></i></button>
+              </div>
+            </div>
+            <div id="script-result-content" class="script-content"></div>
+          </div>
+
+          <!-- Historique -->
+          <div id="script-history" class="script-history"></div>
+        </div>
+
+        <!-- Miniatures IA -->
+        <div class="detail-block">
+          <div class="script-header">
+            <h3><i data-lucide="image"></i> Miniatures IA</h3>
+            <button class="btn secondary sm" id="btn-toggle-thumb-gen"><i data-lucide="wand-2"></i><span>Créer</span></button>
+          </div>
+
+          <!-- Panel de génération miniature -->
+          <div id="thumb-gen-panel" class="script-gen-panel" style="display:none;">
+            <div class="field">
+              <label>Prompt</label>
+              <textarea id="thumb-prompt" class="textarea" rows="3" placeholder="Décris la miniature souhaitée... Ex: Miniature YouTube tech, fond bleu néon, texte 'CLAUDE CODE', homme africain surpris"></textarea>
+            </div>
+            <div class="thumb-uploads">
+              <div class="thumb-upload-zone" id="thumb-ref-zone">
+                <input type="file" id="thumb-ref-input" accept="image/*" style="display:none" />
+                <div class="thumb-preview" id="thumb-ref-preview">
+                  <i data-lucide="image-plus"></i>
+                  <span>Miniature de référence</span>
+                  <small>(optionnel)</small>
+                </div>
+              </div>
+              <div class="thumb-upload-zone" id="thumb-face-zone">
+                <input type="file" id="thumb-face-input" accept="image/*" style="display:none" />
+                <div class="thumb-preview" id="thumb-face-preview">
+                  <i data-lucide="user"></i>
+                  <span>Photo visage</span>
+                  <small>(optionnel)</small>
+                </div>
+              </div>
+            </div>
+            <div class="script-selectors">
+              <div class="field">
+                <label>Modèle</label>
+                <select id="thumb-model" class="sel">
+                  <option value="seedream">Seedream 4.5 — $0.04</option>
+                  <option value="nano-banana-pro">Nano Banana Pro — $0.15</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Format</label>
+                <select id="thumb-ratio" class="sel">
+                  <option value="landscape_16_9">16:9 (YouTube)</option>
+                  <option value="landscape_4_3">4:3</option>
+                  <option value="square_hd">1:1 Carré</option>
+                  <option value="portrait_4_3">Portrait 4:3</option>
+                  <option value="portrait_16_9">9:16 (Reels)</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn primary" id="btn-run-thumb-gen"><i data-lucide="play"></i><span>Générer la miniature</span></button>
+          </div>
+
+          <!-- Loading miniature -->
+          <div id="thumb-loading" class="script-loading" style="display:none;">
+            <div class="script-loading-pulse"></div>
+            <span>Génération de la miniature...</span>
+          </div>
+
+          <!-- Résultat miniature -->
+          <div id="thumb-result" class="thumb-result" style="display:none;">
+            <div class="script-result-head">
+              <span id="thumb-result-meta" class="script-meta"></span>
+              <div class="script-result-actions">
+                <a id="btn-download-thumb" class="btn secondary sm" download="thumbnail.png"><i data-lucide="download"></i><span>Télécharger</span></a>
+                <button class="btn secondary sm" id="btn-close-thumb-result"><i data-lucide="x"></i></button>
+              </div>
+            </div>
+            <img id="thumb-result-img" class="thumb-result-img" alt="Miniature générée" />
+          </div>
+
+          <!-- Historique miniatures -->
+          <div id="thumb-history" class="thumb-history"></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn danger" id="btn-delete-project"><i data-lucide="trash-2"></i><span>Supprimer</span></button><button class="btn secondary" id="btn-close-detail">Fermer</button></div>
+    </div>
+  </div>
+
+  <div class="modal-wrap" id="modal-edit-idea">
+    <div class="modal glass">
+      <div class="modal-head"><h2>Modifier l'idée</h2><button class="btn icon modal-x" data-modal="modal-edit-idea"><i data-lucide="x"></i></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-idea-id">
+        <div class="field"><label>Titre</label><input type="text" id="edit-idea-title" class="input" placeholder="Titre"></div>
+        <div class="field-row">
+          <div class="field"><label>Pilier</label><select id="edit-idea-pillar" class="sel"><option value="education">Éducation / IA</option><option value="portfolio">Portfolio</option><option value="preuve">Preuve Sociale</option><option value="offres">Offres & Services</option><option value="mindset">Mindset</option></select></div>
+          <div class="field"><label>Format</label><input type="text" id="edit-idea-format" class="input" placeholder="Format"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Potentiel</label><select id="edit-idea-potential" class="sel"><option value="tres_fort">Très fort</option><option value="fort">Fort</option><option value="moyen">Moyen</option></select></div>
+          <div class="field"><label>Catégorie</label><select id="edit-idea-category" class="sel"><option value="long">Long</option><option value="short">Short</option></select></div>
+        </div>
+      </div>
+      <div class="modal-foot modal-foot-split">
+        <button class="btn danger" id="btn-delete-idea"><i data-lucide="trash-2"></i><span>Supprimer</span></button>
+        <div class="modal-foot-right"><button class="btn secondary" id="btn-cancel-edit-idea">Annuler</button><button class="btn primary" id="btn-save-idea">Sauvegarder</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nouvelle Tâche -->
+  <div class="modal-wrap" id="modal-new-task">
+    <div class="modal glass">
+      <div class="modal-head"><h2>Nouvelle tâche</h2><button class="btn icon modal-x" data-modal="modal-new-task"><i data-lucide="x"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label>Titre</label><input type="text" id="input-task-title" class="input" placeholder="Titre de la tâche"></div>
+        <div class="field"><label>Description</label><textarea id="input-task-desc" class="textarea" rows="3" placeholder="Description (optionnel)..."></textarea></div>
+        <div class="field-row">
+          <div class="field"><label>Priorité</label><select id="input-task-priority" class="sel"><option value="haute">Haute</option><option value="moyenne" selected>Moyenne</option><option value="basse">Basse</option></select></div>
+          <div class="field"><label>Échéance</label><input type="date" id="input-task-due" class="input"></div>
+        </div>
+        <div class="field"><label>Projet (optionnel)</label><select id="input-task-project" class="sel"><option value="">-- Aucun --</option></select></div>
+      </div>
+      <div class="modal-foot"><button class="btn secondary" id="btn-cancel-task">Annuler</button><button class="btn primary" id="btn-create-task">Créer la tâche</button></div>
+    </div>
+  </div>
+
+  <!-- Modal Analytiques Tâches -->
+  <div class="modal-wrap" id="modal-task-analytics">
+    <div class="modal modal-lg glass">
+      <div class="modal-head"><h2>Analytiques de concentration</h2><button class="btn icon modal-x" data-modal="modal-task-analytics"><i data-lucide="x"></i></button></div>
+      <div class="modal-body">
+        <div class="analytics-section">
+          <h3>Aujourd'hui</h3>
+          <div class="analytics-cards">
+            <div class="analytics-card glass"><div class="analytics-val" id="analytics-today-focus">0h 0m</div><div class="analytics-lbl">Temps de focus</div></div>
+            <div class="analytics-card glass"><div class="analytics-val" id="analytics-today-tasks">0</div><div class="analytics-lbl">Tâches terminées</div></div>
+            <div class="analytics-card glass"><div class="analytics-val" id="analytics-today-sessions">0</div><div class="analytics-lbl">Sessions Pomodoro</div></div>
+          </div>
+        </div>
+        <div class="analytics-section">
+          <h3>Cette semaine</h3>
+          <div class="analytics-chart" id="analytics-weekly-chart"></div>
+        </div>
+        <div class="analytics-section">
+          <h3>Temps par tâche</h3>
+          <div id="analytics-per-task"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast & XP Popup -->
+  <div class="toast-container" id="toast-container"></div>
+  <div class="xp-popup" id="xp-popup">+0 XP</div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>
